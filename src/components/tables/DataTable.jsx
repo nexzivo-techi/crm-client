@@ -1,12 +1,21 @@
 import React, { useState, useMemo } from 'react';
-import { Search, ChevronLeft, ChevronRight, MoreHorizontal, X } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { toast } from 'sonner';
 import ExportFormatModal from '../modals/ExportFormatModal';
 import { exportData } from '../../utils/exportUtils';
 
-export default function DataTable({ columns, data, onRowClick, reportName = "Export_Data" }) {
+export default function DataTable({
+  columns,
+  data,
+  onRowClick,
+  reportName = "Export_Data",
+  serverSide = false,
+  pagination,
+  onServerParamsChange,
+  onServerExport
+}) {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [showFilter, setShowFilter] = useState(false);
@@ -62,11 +71,21 @@ export default function DataTable({ columns, data, onRowClick, reportName = "Exp
     return result;
   }, [data, columns, searchTerm, statusFilter, startDate, endDate]);
 
-  const totalPages = Math.ceil(filteredData.length / rowsPerPage) || 1;
-  const startIndex = (currentPage - 1) * rowsPerPage;
-  const currentData = filteredData.slice(startIndex, startIndex + rowsPerPage);
+  const totalPages = serverSide ? (pagination?.pages || 1) : (Math.ceil(filteredData.length / rowsPerPage) || 1);
+  const startIndex = serverSide
+    ? (((pagination?.page || 1) - 1) * (pagination?.limit || rowsPerPage))
+    : (currentPage - 1) * rowsPerPage;
+  const currentData = serverSide
+    ? (data || [])
+    : filteredData.slice(startIndex, startIndex + rowsPerPage);
+  const minimumTableWidth = Math.min(1100, 600 + columns.length * 42);
 
   const handleExportSelection = async (format) => {
+    if (serverSide && format === 'csv' && onServerExport) {
+      await onServerExport();
+      toast.success('Successfully exported as CSV');
+      return;
+    }
     if (!filteredData.length) {
       toast.error('No data to export');
       return;
@@ -88,10 +107,16 @@ export default function DataTable({ columns, data, onRowClick, reportName = "Exp
     setCurrentPage(1);
   };
 
+  const updateServerParams = (changes) => {
+    if (serverSide && onServerParamsChange) {
+      onServerParamsChange(changes);
+    }
+  };
+
   const hasActiveFilters = searchTerm || statusFilter !== 'All' || startDate || endDate;
 
   return (
-    <div className="bg-surface rounded-xl border border-border shadow-[0_1px_2px_rgba(17,28,46,0.04)] overflow-hidden">
+    <div className="w-full min-w-0 bg-surface rounded-xl border border-border shadow-[0_1px_2px_rgba(17,28,46,0.04)] overflow-hidden">
       {/* Toolbar */}
       <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="relative w-full sm:w-72">
@@ -103,6 +128,7 @@ export default function DataTable({ columns, data, onRowClick, reportName = "Exp
             onChange={(e) => {
               setSearchTerm(e.target.value);
               setCurrentPage(1);
+              updateServerParams({ search: e.target.value, page: 1 });
             }}
           />
         </div>
@@ -124,7 +150,11 @@ export default function DataTable({ columns, data, onRowClick, reportName = "Exp
               <label className="text-xs font-semibold text-navy mb-1 block">Status</label>
               <select 
                 value={statusFilter} 
-                onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setCurrentPage(1);
+                  updateServerParams({ status: e.target.value === 'All' ? '' : e.target.value, page: 1 });
+                }}
                 className="w-full h-9 rounded-lg border border-border bg-surface px-3 text-sm text-text focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               >
                 <option value="All">All Statuses</option>
@@ -188,15 +218,15 @@ export default function DataTable({ columns, data, onRowClick, reportName = "Exp
       )}
 
       {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left">
+      <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
+        <table className="w-full text-sm text-left" style={{ minWidth: `${minimumTableWidth}px` }}>
           <thead className="bg-muted-bg/70 text-navy border-b border-border">
             <tr>
-              <th className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider">
+              <th className="w-10 px-2 py-3 text-xs font-semibold uppercase tracking-wider">
                 <input type="checkbox" className="rounded border-border accent-primary" />
               </th>
               {columns.map((col, idx) => (
-                <th key={idx} className="px-6 py-3.5 text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
+                <th key={idx} className="px-3 py-3 text-xs font-semibold uppercase tracking-wider whitespace-normal break-words">
                   {col.header}
                 </th>
               ))}
@@ -210,12 +240,25 @@ export default function DataTable({ columns, data, onRowClick, reportName = "Exp
                   className="hover:bg-primary/5 transition-colors cursor-pointer"
                   onClick={() => onRowClick && onRowClick(row)}
                 >
-                  <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+                  <td className="w-10 px-2 py-3 align-middle" onClick={(e) => e.stopPropagation()}>
                     <input type="checkbox" className="rounded border-border accent-primary" />
                   </td>
                   {columns.map((col, colIndex) => (
-                    <td key={colIndex} className="px-6 py-4 whitespace-nowrap text-text">
-                      {col.cell ? col.cell(row) : row[col.accessor]}
+                    <td
+                      key={colIndex}
+                      className="px-3 py-3 align-middle whitespace-normal break-words text-text"
+                      title={col.accessor && row[col.accessor] != null ? String(row[col.accessor]) : undefined}
+                    >
+                      {col.cell
+                        ? col.cell(row)
+                        : (
+                          <span
+                            className="block max-w-full truncate"
+                            title={row[col.accessor] == null ? undefined : String(row[col.accessor])}
+                          >
+                            {row[col.accessor] ?? '—'}
+                          </span>
+                        )}
                     </td>
                   ))}
                 </tr>
@@ -234,22 +277,32 @@ export default function DataTable({ columns, data, onRowClick, reportName = "Exp
       {/* Pagination */}
       <div className="px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border bg-background/60 text-xs">
         <span className="text-text-muted text-center sm:text-left">
-          Showing {filteredData.length === 0 ? 0 : startIndex + 1} to {Math.min(startIndex + rowsPerPage, filteredData.length)} of {filteredData.length} entries
+          {serverSide
+            ? `Showing ${(pagination?.total || 0) === 0 ? 0 : startIndex + 1} to ${Math.min(startIndex + (pagination?.limit || rowsPerPage), pagination?.total || 0)} of ${pagination?.total || 0} entries`
+            : `Showing ${filteredData.length === 0 ? 0 : startIndex + 1} to ${Math.min(startIndex + rowsPerPage, filteredData.length)} of ${filteredData.length} entries`}
         </span>
         <div className="flex space-x-2">
           <Button 
             variant="outline" 
             size="sm" 
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+            disabled={serverSide ? (pagination?.page || 1) === 1 : currentPage === 1}
+            onClick={() => {
+              if (serverSide) updateServerParams({ page: Math.max((pagination?.page || 1) - 1, 1) });
+              else setCurrentPage(prev => Math.max(prev - 1, 1));
+            }}
           >
             <ChevronLeft className="h-4 w-4 mr-1" /> Prev
           </Button>
           <Button 
             variant="outline" 
             size="sm" 
-            disabled={currentPage === totalPages || filteredData.length === 0}
-            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+            disabled={serverSide
+              ? ((pagination?.page || 1) >= totalPages || (pagination?.total || 0) === 0)
+              : (currentPage === totalPages || filteredData.length === 0)}
+            onClick={() => {
+              if (serverSide) updateServerParams({ page: Math.min((pagination?.page || 1) + 1, totalPages) });
+              else setCurrentPage(prev => Math.min(prev + 1, totalPages));
+            }}
           >
             Next <ChevronRight className="h-4 w-4 ml-1" />
           </Button>

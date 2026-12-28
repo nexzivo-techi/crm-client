@@ -59,6 +59,9 @@ export default function Projects() {
       setEditingProject(null);
       setFormData(initialForm);
       queryClient.invalidateQueries(['projects']);
+      queryClient.invalidateQueries(['students']);
+      queryClient.invalidateQueries(['studentProjectStats']);
+      queryClient.invalidateQueries(['studentDetail']);
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to update project')
   });
@@ -68,6 +71,9 @@ export default function Projects() {
     onSuccess: () => {
       toast.success('Project deleted successfully!');
       queryClient.invalidateQueries(['projects']);
+      queryClient.invalidateQueries(['students']);
+      queryClient.invalidateQueries(['studentProjectStats']);
+      queryClient.invalidateQueries(['studentDetail']);
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to delete project')
   });

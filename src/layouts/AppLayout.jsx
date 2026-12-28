@@ -7,7 +7,7 @@ export default function AppLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="flex h-screen w-full bg-background overflow-hidden text-text">
+    <div className="flex h-screen w-full min-w-0 bg-background overflow-hidden text-text">
       {/* Sidebar with Mobile Drawer capability */}
       <Sidebar 
         isOpen={isSidebarOpen} 
@@ -19,7 +19,7 @@ export default function AppLayout() {
         <TopNav onMenuClick={() => setIsSidebarOpen(true)} />
         
         {/* Page Content: Mobile-optimized padding */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-background">
+        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-auto p-4 sm:p-6 bg-background">
           <Outlet />
         </main>
       </div>

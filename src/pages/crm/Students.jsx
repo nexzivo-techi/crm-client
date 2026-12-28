@@ -8,7 +8,11 @@ import {
   Edit,
   Trash2,
   X,
-  IndianRupee
+  IndianRupee,
+  Clock3,
+  PlayCircle,
+  CheckCircle2,
+  History
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
@@ -38,6 +42,21 @@ const initialForm = {
   notes: ''
 };
 
+const getProjectStatus = (student) => {
+  const project = student?.assignedProject;
+  if (!project) return null;
+  if (project.projectStatus) return project.projectStatus;
+  if (project.status === 'Completed') return 'Finished';
+  if (project.status === 'Planning') return 'Pending';
+  return 'Working';
+};
+
+const projectStatusClasses = {
+  Pending: 'bg-warning/10 text-warning',
+  Working: 'bg-primary/10 text-primary',
+  Finished: 'bg-success/10 text-success'
+};
+
 export default function Students() {
   const queryClient = useQueryClient();
   const [showFormModal, setShowFormModal] = useState(false);
@@ -45,6 +64,11 @@ export default function Students() {
   const [editingStudent, setEditingStudent] = useState(null);
   const [viewingStudentId, setViewingStudentId] = useState(null);
   const [projectTargetStudent, setProjectTargetStudent] = useState(null);
+  const [projectStatusTarget, setProjectStatusTarget] = useState(null);
+  const [projectStatusValue, setProjectStatusValue] = useState('Pending');
+  const [projectStatusRemarks, setProjectStatusRemarks] = useState('');
+  const [confirmProjectCompletion, setConfirmProjectCompletion] = useState(false);
+  const [tableParams, setTableParams] = useState({ search: '', status: '', page: 1, limit: 10 });
   const [formData, setFormData] = useState(initialForm);
   const [projectForm, setProjectForm] = useState({
     projectTitle: '',
@@ -57,11 +81,46 @@ export default function Students() {
   });
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['students'],
+    queryKey: ['students', tableParams],
     queryFn: async () => {
-      const res = await api.get('/students');
-      return res.data || [];
+      const res = await api.get('/students', { params: tableParams });
+      return res;
     }
+  });
+
+  const { data: statsData } = useQuery({
+    queryKey: ['studentStats'],
+    queryFn: async () => {
+      const res = await api.get('/students/stats');
+      return res.data || {};
+    }
+  });
+
+  const {
+    data: projectStatsData,
+    isLoading: projectStatsLoading,
+    isError: projectStatsError,
+    refetch: refetchProjectStats
+  } = useQuery({
+    queryKey: ['studentProjectStats'],
+    queryFn: async () => {
+      const res = await api.get('/students/project-stats');
+      return res.data || {};
+    }
+  });
+
+  const {
+    data: projectHistoryData,
+    isLoading: projectHistoryLoading,
+    isError: projectHistoryError,
+    refetch: refetchProjectHistory
+  } = useQuery({
+    queryKey: ['studentProjectHistory', projectStatusTarget?._id],
+    queryFn: async () => {
+      const res = await api.get(`/students/${projectStatusTarget._id}/project-history`);
+      return res.data || {};
+    },
+    enabled: !!projectStatusTarget
   });
 
   const { data: detailData, isLoading: detailLoading } = useQuery({
@@ -84,6 +143,8 @@ export default function Students() {
       setShowFormModal(false);
       setFormData(initialForm);
       queryClient.invalidateQueries(['students']);
+      queryClient.invalidateQueries(['studentStats']);
+      queryClient.invalidateQueries(['studentProjectStats']);
       queryClient.invalidateQueries(['followups']);
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to create student lead')
@@ -97,6 +158,8 @@ export default function Students() {
       setEditingStudent(null);
       setFormData(initialForm);
       queryClient.invalidateQueries(['students']);
+      queryClient.invalidateQueries(['studentStats']);
+      queryClient.invalidateQueries(['studentProjectStats']);
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to update student lead')
   });
@@ -108,6 +171,8 @@ export default function Students() {
       setShowProjectModal(false);
       setProjectTargetStudent(null);
       queryClient.invalidateQueries(['students']);
+      queryClient.invalidateQueries(['studentStats']);
+      queryClient.invalidateQueries(['studentProjectStats']);
       queryClient.invalidateQueries(['followups']);
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to assign project')
@@ -118,11 +183,30 @@ export default function Students() {
     onSuccess: () => {
       toast.success('Student lead deleted');
       queryClient.invalidateQueries(['students']);
+      queryClient.invalidateQueries(['studentStats']);
+      queryClient.invalidateQueries(['studentProjectStats']);
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to delete student lead')
   });
 
-  const students = data?.data || data || [];
+  const projectStatusMutation = useMutation({
+    mutationFn: async ({ id, projectStatus, remarks }) =>
+      api.patch(`/students/${id}/project-status`, { projectStatus, remarks }),
+    onSuccess: () => {
+      toast.success('Student project status updated successfully');
+      setProjectStatusTarget(null);
+      setProjectStatusRemarks('');
+      setConfirmProjectCompletion(false);
+      queryClient.invalidateQueries(['students']);
+      queryClient.invalidateQueries(['studentProjectStats']);
+      queryClient.invalidateQueries(['studentDetail']);
+      queryClient.invalidateQueries(['projects']);
+    },
+    onError: (err) => toast.error(err.response?.data?.message || 'Failed to update project status')
+  });
+
+  const students = data?.data || [];
+  const studentPagination = data?.pagination;
 
   const openCreateModal = () => {
     setEditingStudent(null);
@@ -141,7 +225,7 @@ export default function Students() {
       leadSource: student.leadSource || 'Website',
       projectTitle: student.projectTitle || '',
       projectDomain: student.projectDomain || '',
-      estimatedBudget: student.estimatedBudget || 0,
+      estimatedBudget: student.estimatedFee ?? student.estimatedBudget ?? 0,
       status: student.status || 'New',
       priority: student.priority || 'Medium',
       nextFollowUp: student.nextFollowUp ? new Date(student.nextFollowUp).toISOString().split('T')[0] : '',
@@ -157,7 +241,7 @@ export default function Students() {
     setProjectForm({
       projectTitle: student.projectTitle || '',
       projectDomain: student.projectDomain || '',
-      estimatedBudget: student.estimatedBudget || 0,
+      estimatedBudget: student.estimatedFee ?? student.estimatedBudget ?? 0,
       followUpDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       followUpTime: '10:00',
       followUpType: 'Call',
@@ -188,9 +272,45 @@ export default function Students() {
     assignProjectMutation.mutate({ id: projectTargetStudent._id, payload: projectForm });
   };
 
-  const assignedProjectsCount = students.filter((s) => !!s.projectTitle).length;
-  const pendingFollowUpCount = students.filter((s) => s.nextFollowUp && s.status !== 'Completed' && s.status !== 'Dropped').length;
-  const totalFeePipeline = students.reduce((acc, s) => acc + (Number(s.estimatedBudget) || 0), 0);
+  const openProjectStatusModal = (student) => {
+    setProjectStatusTarget(student);
+    setProjectStatusValue(getProjectStatus(student) || 'Pending');
+    setProjectStatusRemarks('');
+    setConfirmProjectCompletion(false);
+  };
+
+  const submitProjectStatus = () => {
+    if (!projectStatusTarget) return;
+    projectStatusMutation.mutate({
+      id: projectStatusTarget._id,
+      projectStatus: projectStatusValue,
+      remarks: projectStatusRemarks
+    });
+  };
+
+  const assignedProjectsCount = statsData?.studentProjects ?? students.filter((s) => !!s.projectTitle).length;
+  const pendingFollowUpCount = statsData?.activeFollowUps ?? students.filter((s) => s.nextFollowUp && s.status !== 'Completed' && s.status !== 'Dropped').length;
+  const totalFeePipeline = statsData?.feePipeline ?? students.reduce((acc, s) => acc + (Number(s.estimatedFee ?? s.estimatedBudget) || 0), 0);
+  const totalStudents = statsData?.totalStudents ?? students.length;
+  const projectStats = projectStatsData || {};
+
+  const handleServerExport = async () => {
+    const response = await api.get('/students/export', {
+      params: {
+        search: tableParams.search,
+        status: tableParams.status,
+        projectStatus: tableParams.projectStatus
+      },
+      responseType: 'blob'
+    });
+    const blob = response instanceof Blob ? response : new Blob([response]);
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'student-leads.csv';
+    link.click();
+    window.URL.revokeObjectURL(url);
+  };
 
   const columns = [
     {
@@ -227,6 +347,16 @@ export default function Students() {
         )
     },
     {
+        header: 'Project Status',
+        accessor: 'assignedProject',
+        cell: (row) => {
+          const status = getProjectStatus(row);
+          return status
+            ? <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${projectStatusClasses[status] || 'bg-muted-bg text-navy'}`}>{status}</span>
+            : <span className="text-xs text-text-muted">—</span>;
+        }
+    },
+    {
       header: 'Contact',
       accessor: 'phone',
       cell: (row) => (
@@ -253,7 +383,7 @@ export default function Students() {
       accessor: 'estimatedBudget',
       cell: (row) => (
         <span className="font-mono text-xs font-semibold text-navy">
-          ₹{(Number(row.estimatedBudget) || 0).toLocaleString('en-IN')}
+          ₹{(Number(row.estimatedFee ?? row.estimatedBudget) || 0).toLocaleString('en-IN')}
         </span>
       )
     },
@@ -287,6 +417,11 @@ export default function Students() {
           <DropdownItem icon={FolderKanban} onClick={() => openProjectModal(row)}>
             Project &amp; Follow-up
           </DropdownItem>
+          {row.assignedProject && (
+            <DropdownItem icon={History} onClick={() => openProjectStatusModal(row)}>
+              Update Project Status
+            </DropdownItem>
+          )}
           <DropdownItem icon={Edit} onClick={() => openEditModal(row)}>
             Edit Student
           </DropdownItem>
@@ -335,7 +470,7 @@ export default function Students() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-primary font-mono">{students.length}</div>
+            <div className="text-2xl font-bold text-primary font-mono">{totalStudents}</div>
             <p className="text-xs text-text-muted mt-1">Active student leads</p>
           </CardContent>
         </Card>
@@ -388,6 +523,65 @@ export default function Students() {
         </Card>
       </div>
 
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-lg font-semibold text-navy">Student Project Tracking</h2>
+          <p className="text-xs text-text-muted mt-1">Counts include linked projects for active student leads.</p>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: 'Total Projects', value: projectStats.totalProjects, icon: FolderKanban, color: 'text-primary' },
+            { label: 'Working Projects', value: projectStats.workingProjects, icon: PlayCircle, color: 'text-primary' },
+            { label: 'Pending Projects', value: projectStats.pendingProjects, icon: Clock3, color: 'text-warning' },
+            { label: 'Finished Projects', value: projectStats.finishedProjects, icon: CheckCircle2, color: 'text-success' }
+          ].map(({ label, value, icon: Icon, color }) => (
+            <Card key={label}>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-xs font-semibold text-text-muted uppercase tracking-wider">{label}</CardTitle>
+                <div className="h-9 w-9 rounded-lg bg-muted-bg flex items-center justify-center">
+                  <Icon className={`h-4 w-4 ${color}`} />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className={`text-2xl font-bold font-mono ${color}`}>
+                  {projectStatsLoading ? '…' : projectStatsError ? '—' : (value ?? 0)}
+                </div>
+                <p className="text-xs text-text-muted mt-1">Student project records</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        {projectStatsError && (
+          <p className="text-sm text-danger">
+            Project statistics could not be loaded.{' '}
+            <button type="button" className="font-semibold underline" onClick={() => refetchProjectStats()}>
+              Retry
+            </button>
+          </p>
+        )}
+      </section>
+
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+        <label htmlFor="student-project-status-filter" className="text-xs font-semibold text-text-muted">
+          Project status
+        </label>
+        <select
+          id="student-project-status-filter"
+          value={tableParams.projectStatus || ''}
+          onChange={(event) => setTableParams((current) => ({
+            ...current,
+            projectStatus: event.target.value,
+            page: 1
+          }))}
+          className="h-9 w-full sm:w-52 rounded-lg border border-border bg-surface px-3 text-sm text-text focus:outline-none focus:border-primary"
+        >
+          <option value="">All project statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Working">Working</option>
+          <option value="Finished">Finished</option>
+        </select>
+      </div>
+
       {isLoading && <TableSkeleton />}
       {isError && <ErrorState title="Failed to load student leads" onRetry={refetch} />}
       {!isLoading && !isError && (
@@ -396,6 +590,10 @@ export default function Students() {
           data={students}
           reportName="Student_Leads"
           onRowClick={(row) => setViewingStudentId(row._id)}
+          serverSide
+          pagination={studentPagination}
+          onServerParamsChange={(changes) => setTableParams((current) => ({ ...current, ...changes }))}
+          onServerExport={handleServerExport}
         />
       )}
 
@@ -716,7 +914,143 @@ export default function Students() {
         </div>
       )}
 
-      {/* View Student Details & Follow-up History Modal */}
+      {/* Update project status and view project history */}
+      {projectStatusTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-surface border border-border rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="p-5 border-b border-border flex justify-between items-center">
+              <div>
+                <h2 className="text-lg font-semibold text-navy">Update Project Status</h2>
+                <p className="text-xs text-text-muted mt-0.5">
+                  {projectStatusTarget.studentName} ({projectStatusTarget.studentId})
+                </p>
+                <p className="text-xs text-text-muted">
+                  {projectStatusTarget.projectTitle || projectStatusTarget.assignedProject?.projectName}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProjectStatusTarget(null)}
+                className="text-text-muted hover:text-navy"
+                aria-label="Close project status"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form
+              className="p-5 space-y-4 text-sm"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (projectStatusValue === 'Finished') setConfirmProjectCompletion(true);
+                else submitProjectStatus();
+              }}
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="student-project-status" className="text-xs font-semibold text-navy block mb-1">Project status</label>
+                  <select
+                    id="student-project-status"
+                    value={projectStatusValue}
+                    onChange={(event) => setProjectStatusValue(event.target.value)}
+                    className="w-full h-10 rounded-lg border border-border bg-surface px-3 text-sm text-text focus:outline-none focus:border-primary"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Working">Working</option>
+                    <option value="Finished">Finished</option>
+                  </select>
+                </div>
+                <div className="rounded-lg bg-muted-bg/60 border border-border p-3">
+                  <p className="text-xs text-text-muted">Current status</p>
+                  <span className={`inline-flex mt-1 px-2.5 py-1 text-xs font-semibold rounded-full ${projectStatusClasses[getProjectStatus(projectStatusTarget)] || 'bg-muted-bg text-navy'}`}>
+                    {getProjectStatus(projectStatusTarget) || 'Pending'}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="student-project-remarks" className="text-xs font-semibold text-navy block mb-1">
+                  Update remarks
+                </label>
+                <textarea
+                  id="student-project-remarks"
+                  rows={3}
+                  maxLength={1000}
+                  value={projectStatusRemarks}
+                  onChange={(event) => setProjectStatusRemarks(event.target.value)}
+                  className="w-full rounded-lg border border-border bg-surface p-3 text-sm text-text focus:outline-none focus:border-primary"
+                  placeholder="Add project update or completion notes..."
+                />
+              </div>
+
+              {projectHistoryLoading ? (
+                <p className="text-xs text-text-muted">Loading project history...</p>
+              ) : projectHistoryError ? (
+                <p className="text-xs text-danger">
+                  Project history could not be loaded.{' '}
+                  <button type="button" className="font-semibold underline" onClick={() => refetchProjectHistory()}>
+                    Retry
+                  </button>
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-navy">
+                    Project Status History ({projectHistoryData?.history?.length || 0})
+                  </h3>
+                  {projectHistoryData?.history?.length ? (
+                    <div className="max-h-44 overflow-y-auto space-y-2">
+                      {[...projectHistoryData.history].reverse().map((entry, index) => (
+                        <div key={`${entry._id || entry.updatedAt || entry.changedAt}-${index}`} className="rounded-lg border border-border bg-muted-bg/40 p-3 text-xs">
+                          <div className="flex flex-wrap justify-between gap-1">
+                            <span className="font-semibold text-navy">
+                              {entry.previousStatus || 'Created'} → {entry.newStatus || entry.projectStatus}
+                            </span>
+                            <span className="text-text-muted">
+                              {(entry.updatedAt || entry.changedAt) ? new Date(entry.updatedAt || entry.changedAt).toLocaleString() : '—'}
+                            </span>
+                          </div>
+                          <p className="text-text-muted mt-1">
+                            {entry.updatedBy?.name || entry.changedBy?.name || 'CRM user'}{entry.remarks ? ` · ${entry.remarks}` : ''}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-text-muted">No status changes recorded yet.</p>
+                  )}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 border-t border-border pt-3">
+                <Button type="button" variant="outline" onClick={() => setProjectStatusTarget(null)}>Cancel</Button>
+                <Button
+                  type="submit"
+                  disabled={projectStatusValue === getProjectStatus(projectStatusTarget)}
+                  isLoading={projectStatusMutation.isPending}
+                >
+                  Update Status
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {confirmProjectCompletion && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-5 shadow-xl">
+            <h3 className="text-base font-semibold text-navy">Mark project as finished?</h3>
+            <p className="mt-2 text-sm text-text-muted">
+              This records the completion date and your account as the completing staff member.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setConfirmProjectCompletion(false)}>Go back</Button>
+              <Button type="button" isLoading={projectStatusMutation.isPending} onClick={submitProjectStatus}>
+                Confirm Finished
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {viewingStudentId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-surface border border-border rounded-xl shadow-xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
@@ -758,12 +1092,45 @@ export default function Students() {
                       <span className="font-semibold text-navy">{detailData.projectTitle || 'Not assigned'}</span>
                     </div>
                     <div>
+                      <span className="text-text-muted block">Project Status</span>
+                      <span className={`inline-flex mt-1 px-2 py-0.5 rounded-full font-semibold ${projectStatusClasses[getProjectStatus(detailData)] || 'bg-muted-bg text-navy'}`}>
+                        {getProjectStatus(detailData) || 'Not assigned'}
+                      </span>
+                    </div>
+                    <div>
                       <span className="text-text-muted block">Fee</span>
                       <span className="font-semibold text-primary font-mono">
-                        ₹{(Number(detailData.estimatedBudget) || 0).toLocaleString('en-IN')}
+                        ₹{(Number(detailData.estimatedFee ?? detailData.estimatedBudget) || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-text-muted block">Project Completion Date</span>
+                      <span className="font-semibold text-navy">
+                        {detailData.assignedProject?.projectCompletedAt
+                          ? new Date(detailData.assignedProject.projectCompletedAt).toLocaleDateString()
+                          : '—'}
                       </span>
                     </div>
                   </div>
+
+                  {detailData.assignedProject && (
+                    <div className="rounded-xl border border-border bg-surface p-3.5 text-xs space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="font-semibold uppercase tracking-wider text-navy">Project Completion</h4>
+                        <Button size="sm" variant="outline" onClick={() => openProjectStatusModal(detailData)}>
+                          Update Project Status
+                        </Button>
+                      </div>
+                      <p className="text-text-muted">
+                        Completed by: <span className="font-medium text-navy">{detailData.assignedProject.projectCompletedBy?.name || '—'}</span>
+                      </p>
+                      {detailData.assignedProject.projectCompletionRemarks && (
+                        <p className="text-text-muted">
+                          Remarks: <span className="text-navy">{detailData.assignedProject.projectCompletionRemarks}</span>
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   <div>
                     <div className="flex items-center justify-between mb-2">
