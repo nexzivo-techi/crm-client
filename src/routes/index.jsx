@@ -13,6 +13,7 @@ import Login from '../pages/auth/Login';
 import ManagementDashboard from '../pages/dashboard/ManagementDashboard';
 import CeoMorningDashboard from '../pages/dashboard/CeoMorningDashboard';
 import Leads from '../pages/crm/Leads';
+import Students from '../pages/crm/Students';
 import FollowUps from '../pages/crm/FollowUps';
 import Clients from '../pages/crm/Clients';
 import ClientDetail from '../pages/crm/Client360';
@@ -69,6 +70,7 @@ const router = createBrowserRouter([
           { path: 'action-center', element: <ActionCenter /> },
           { path: 'calendar', element: <Calendar /> },
           { path: 'crm/leads', element: <Leads /> },
+          { path: 'crm/students', element: <Students /> },
           { path: 'crm/follow-ups', element: <FollowUps /> },
           { path: 'clients', element: <Clients /> },
           { path: 'clients/:id', element: <ClientDetail /> },

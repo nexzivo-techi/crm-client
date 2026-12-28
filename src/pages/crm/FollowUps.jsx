@@ -20,11 +20,18 @@ const fetchLeads = async () => {
   return res.data || res;
 };
 
+const fetchStudents = async () => {
+  const res = await api.get('/students');
+  return res.data || res;
+};
+
 export default function FollowUps() {
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
+    targetType: 'lead',
     leadId: '',
+    studentId: '',
     followUpDate: new Date().toISOString().split('T')[0],
     followUpTime: '10:00',
     followUpType: 'Call',
@@ -41,7 +48,13 @@ export default function FollowUps() {
     queryFn: fetchLeads
   });
 
+  const { data: studentsData } = useQuery({
+    queryKey: ['students'],
+    queryFn: fetchStudents
+  });
+
   const leads = leadsData?.data || leadsData || [];
+  const students = studentsData?.data || studentsData || [];
   const followUps = followUpsData?.data || followUpsData || [];
 
   const createMutation = useMutation({
@@ -51,7 +64,9 @@ export default function FollowUps() {
       queryClient.invalidateQueries(['followups']);
       setIsModalOpen(false);
       setFormData({
+        targetType: 'lead',
         leadId: '',
+        studentId: '',
         followUpDate: new Date().toISOString().split('T')[0],
         followUpTime: '10:00',
         followUpType: 'Call',
@@ -81,18 +96,41 @@ export default function FollowUps() {
 
   const handleCreateSubmit = (e) => {
     e.preventDefault();
-    if (!formData.leadId) {
-      toast.error('Please select a lead');
-      return;
+    if (formData.targetType === 'student') {
+      if (!formData.studentId) {
+        toast.error('Please select a student');
+        return;
+      }
+      const { targetType: _t, leadId: _l, ...payload } = formData;
+      createMutation.mutate(payload);
+    } else {
+      if (!formData.leadId) {
+        toast.error('Please select a lead');
+        return;
+      }
+      const { targetType: _t, studentId: _s, ...payload } = formData;
+      createMutation.mutate(payload);
     }
-    createMutation.mutate(formData);
   };
 
   const columns = [
     { 
-      header: 'Lead / Contact', 
+      header: 'Lead / Student', 
       accessor: 'leadId',
-      cell: (row) => row.leadId?.name || row.leadId?.company || row.lead || 'N/A'
+      cell: (row) => {
+        if (row.studentId) {
+          return (
+            <div>
+              <span className="font-semibold text-navy">{row.studentId.studentName}</span>
+              <span className="ml-1.5 text-[11px] font-mono text-primary">({row.studentId.studentId})</span>
+              {row.studentId.projectTitle && (
+                <p className="text-xs text-text-muted">Project: {row.studentId.projectTitle}</p>
+              )}
+            </div>
+          );
+        }
+        return row.leadId?.contactName || row.leadId?.companyName || row.leadId?.name || row.leadId?.company || row.lead || 'N/A';
+      }
     },
     { header: 'Type', accessor: 'followUpType', cell: (row) => row.followUpType || row.type || 'Call' },
     { 
@@ -188,22 +226,72 @@ export default function FollowUps() {
               </button>
             </div>
             <form onSubmit={handleCreateSubmit} className="p-4 space-y-4">
-              <div>
-                <label className="text-xs font-medium text-text-muted block mb-1">Select Lead *</label>
-                <select 
-                  className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-text focus:outline-none focus:ring-1 focus:ring-primary"
-                  value={formData.leadId}
-                  onChange={(e) => setFormData({ ...formData, leadId: e.target.value })}
-                  required
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, targetType: 'lead', studentId: '' })}
+                  className={`h-9 rounded-lg text-xs font-semibold border transition-colors ${
+                    formData.targetType === 'lead'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface text-navy border-border hover:bg-muted-bg'
+                  }`}
                 >
-                  <option value="">-- Choose Lead --</option>
-                  {leads.map(lead => (
-                    <option key={lead._id} value={lead._id}>
-                      {lead.name} {lead.company ? `(${lead.company})` : ''}
-                    </option>
-                  ))}
-                </select>
+                  Business Lead
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, targetType: 'student', leadId: '' })}
+                  className={`h-9 rounded-lg text-xs font-semibold border transition-colors ${
+                    formData.targetType === 'student'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface text-navy border-border hover:bg-muted-bg'
+                  }`}
+                >
+                  Student Lead
+                </button>
               </div>
+
+              {formData.targetType === 'student' ? (
+                <div>
+                  <label className="text-xs font-medium text-text-muted block mb-1">Select Student *</label>
+                  <select
+                    className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-text focus:outline-none focus:ring-1 focus:ring-primary"
+                    value={formData.studentId}
+                    onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
+                    required
+                  >
+                    <option value="">-- Choose Student --</option>
+                    {students.map((student) => (
+                      <option key={student._id} value={student._id}>
+                        {student.studentName}
+                        {student.projectTitle ? ` (${student.projectTitle})` : ''}
+                        {student.studentId ? ` — ${student.studentId}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div>
+                  <label className="text-xs font-medium text-text-muted block mb-1">Select Lead *</label>
+                  <select 
+                    className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-text focus:outline-none focus:ring-1 focus:ring-primary"
+                    value={formData.leadId}
+                    onChange={(e) => setFormData({ ...formData, leadId: e.target.value })}
+                    required
+                  >
+                    <option value="">-- Choose Lead --</option>
+                    {leads.map(lead => {
+                      const displayName = lead.contactName || lead.name || lead.email || lead.leadId || 'Unnamed Lead';
+                      const companyLabel = lead.companyName || lead.company;
+                      return (
+                        <option key={lead._id} value={lead._id}>
+                          {displayName}{companyLabel ? ` (${companyLabel})` : ''}{lead.leadId ? ` — ${lead.leadId}` : ''}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <div>

@@ -24,6 +24,7 @@ import {
   CheckSquare,
   DollarSign,
   Layers,
+  GraduationCap,
   X
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -44,6 +45,7 @@ const navSections = [
     title: 'CRM',
     items: [
       { name: 'Leads', path: '/crm/leads', icon: Users },
+      { name: 'Students', path: '/crm/students', icon: GraduationCap },
       { name: 'Follow-ups', path: '/crm/follow-ups', icon: Repeat },
       { name: 'Clients', path: '/clients', icon: Briefcase },
       { name: 'Service Catalog', path: '/services/catalog', icon: Layers },
