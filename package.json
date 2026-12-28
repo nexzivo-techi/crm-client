@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:cors": "node scripts/test-cors.js",
+    "test:api-config": "node scripts/test-api-config.js",
+    "test:production": "npm run test:api-config && npm run test:cors"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

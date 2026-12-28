@@ -18,6 +18,7 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import { apiUrl } from '../../config/api.js';
 
 export default function Documents() {
   const queryClient = useQueryClient();
@@ -173,8 +174,8 @@ export default function Documents() {
     {
       header: 'Actions',
       cell: (row) => {
-        const downloadUrl = row.localFilePath 
-          ? `http://localhost:5000/api/v1/documents/${row._id}/download` 
+        const downloadUrl = row.localFilePath
+          ? apiUrl(`/documents/${row._id}/download`)
           : row.fileUrl;
 
         return (

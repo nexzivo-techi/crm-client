@@ -17,4 +17,6 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## API configuration
 
-Set `VITE_API_URL` to the API base URL. Local development uses `http://localhost:5000/api/v1`; set this in Vercel to `https://crm-server-i0nz.onrender.com/api/v1`. Vite embeds this value into the client build, so redeploy after changing it. Do not put credentials or other secrets in `VITE_*` variables.
+Local development reads `VITE_API_URL=http://localhost:5000/api/v1` from `.env.development`. Production builds read `VITE_API_URL=https://crm-server-i0nz.onrender.com/api/v1` from `.env.production`; a production build fails unless the value is exactly that HTTPS API URL. Vercel environment variables override the file values, so set `VITE_API_URL` to the production URL in Vercel and redeploy after changing it. Do not put credentials or other secrets in `VITE_*` variables.
+
+Run `npm run test:api-config` for frontend API configuration checks, `npm run test:cors` for local and deployed backend CORS checks, or `npm run test:production` for both. The production CORS checks require the Render backend to be reachable.

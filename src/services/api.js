@@ -1,10 +1,9 @@
 import axios from 'axios';
 import { normalizeNumericRequestData } from '../utils/formValidation.js';
-
-const VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+import { API_BASE_URL } from '../config/api.js';
 
 export const api = axios.create({
-  baseURL: VITE_API_URL,
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },

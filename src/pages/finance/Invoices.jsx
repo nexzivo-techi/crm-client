@@ -26,6 +26,7 @@ import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
 import NumberInput from '../../components/forms/NumberInput';
+import { apiUrl } from '../../config/api.js';
 
 export default function Invoices() {
   const queryClient = useQueryClient();
@@ -281,7 +282,7 @@ export default function Invoices() {
             <DropdownItem
               icon={Printer}
               onClick={() => {
-                window.open(`http://localhost:5000/api/v1/invoices/${row._id}/print`, '_blank');
+                window.open(apiUrl(`/invoices/${row._id}/print`), '_blank');
               }}
             >
               Print Invoice
@@ -756,7 +757,7 @@ export default function Invoices() {
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  onClick={() => window.open(`http://localhost:5000/api/v1/invoices/${viewInvoice._id}/print-html`, '_blank')}
+                  onClick={() => window.open(apiUrl(`/invoices/${viewInvoice._id}/print-html`), '_blank')}
                 >
                   <Eye className="mr-1.5 h-3.5 w-3.5" /> Official PDF / Print View
                 </Button>

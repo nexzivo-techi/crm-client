@@ -7,6 +7,7 @@ import ErrorState from '../../components/feedback/ErrorState';
 import DataTable from '../../components/tables/DataTable';
 import { Briefcase, FolderKanban, Receipt, Headset, FileArchive, Building, Printer, Eye } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { apiUrl } from '../../config/api.js';
 
 export default function ClientPortal() {
   const [activeTab, setActiveTab] = useState('projects');
@@ -110,7 +111,7 @@ export default function ClientPortal() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => window.open(`http://localhost:5000/api/v1/invoices/${row._id}/print-html`, '_blank')}
+                      onClick={() => window.open(apiUrl(`/invoices/${row._id}/print-html`), '_blank')}
                       title="View Official Branded PDF / Print Invoice"
                     >
                       <Printer className="mr-1 h-3.5 w-3.5" /> PDF / Print
