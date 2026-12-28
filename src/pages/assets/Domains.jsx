@@ -21,6 +21,7 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import NumberInput from '../../components/forms/NumberInput';
 
 export default function Domains() {
   const queryClient = useQueryClient();
@@ -33,7 +34,7 @@ export default function Domains() {
   // Renewal Modal State
   const [renewalForm, setRenewalForm] = useState({
     renewalPeriod: 1,
-    renewalCost: 0,
+    renewalCost: '',
     vendor: '',
     paymentStatus: 'Paid',
     transactionRef: '',
@@ -48,9 +49,9 @@ export default function Domains() {
     registrationDate: new Date().toISOString().split('T')[0],
     expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     autoRenew: false,
-    renewalCost: 1200,
-    costPrice: 900,
-    sellingPrice: 1500,
+    renewalCost: '',
+    costPrice: '',
+    sellingPrice: '',
     dnsProvider: 'Cloudflare',
     nameservers: 'ns1.cloudflare.com, ns2.cloudflare.com',
     status: 'Active',
@@ -193,9 +194,9 @@ export default function Domains() {
       registrationDate: row.registrationDate ? new Date(row.registrationDate).toISOString().split('T')[0] : '',
       expiryDate: row.expiryDate ? new Date(row.expiryDate).toISOString().split('T')[0] : '',
       autoRenew: !!row.autoRenew,
-      renewalCost: row.renewalCost || 0,
-      costPrice: row.costPrice || 0,
-      sellingPrice: row.sellingPrice || 0,
+      renewalCost: row.renewalCost ?? '',
+      costPrice: row.costPrice ?? '',
+      sellingPrice: row.sellingPrice ?? '',
       dnsProvider: row.dnsProvider || '',
       nameservers: Array.isArray(row.nameservers) ? row.nameservers.join(', ') : (row.nameservers || ''),
       status: row.status || 'Active',
@@ -285,7 +286,7 @@ export default function Domains() {
               setRenewModalDomain(row);
               setRenewalForm({
                 renewalPeriod: 1,
-                renewalCost: row.renewalCost || row.costPrice || 0,
+                renewalCost: row.renewalCost ?? row.costPrice ?? '',
                 vendor: row.registrar || '',
                 paymentStatus: 'Paid',
                 transactionRef: '',
@@ -462,6 +463,7 @@ export default function Domains() {
                   <label className="font-semibold text-text block mb-1">Registration Date</label>
                   <Input 
                     type="date"
+                    max={domainForm.expiryDate || undefined}
                     value={domainForm.registrationDate}
                     onChange={(e) => setDomainForm({ ...domainForm, registrationDate: e.target.value })}
                   />
@@ -474,6 +476,7 @@ export default function Domains() {
                   </label>
                   <Input 
                     type="date"
+                    min={domainForm.registrationDate || undefined}
                     value={domainForm.expiryDate}
                     onChange={(e) => setDomainForm({ ...domainForm, expiryDate: e.target.value })}
                     required
@@ -487,7 +490,7 @@ export default function Domains() {
                     type="number"
                     min="0"
                     value={domainForm.renewalCost}
-                    onChange={(e) => setDomainForm({ ...domainForm, renewalCost: Number(e.target.value) })}
+                    onChange={(e) => setDomainForm({ ...domainForm, renewalCost: e.target.value })}
                   />
                 </div>
 
@@ -601,8 +604,9 @@ export default function Domains() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Renewal Period (Years) *</label>
+                  <label className="font-semibold text-text block mb-1">Renewal Period (Years)</label>
                   <select 
+                    required
                     value={renewalForm.renewalPeriod}
                     onChange={(e) => setRenewalForm({ ...renewalForm, renewalPeriod: Number(e.target.value) })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
@@ -630,12 +634,13 @@ export default function Domains() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Renewal Cost (₹) *</label>
-                  <input 
-                    type="number" 
+                  <label className="font-semibold text-text block mb-1">Renewal Cost (₹)</label>
+                  <NumberInput
                     required
                     value={renewalForm.renewalCost}
-                    onChange={(e) => setRenewalForm({ ...renewalForm, renewalCost: Number(e.target.value) })}
+                    min="0"
+                    placeholder="0"
+                    onChange={(e) => setRenewalForm({ ...renewalForm, renewalCost: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
                   />
                 </div>

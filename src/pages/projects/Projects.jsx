@@ -199,7 +199,7 @@ export default function Projects() {
             </div>
             <form onSubmit={handleCreateSubmit} className="p-4 space-y-4">
               <div>
-                <label className="text-xs font-medium text-text-muted block mb-1">Project Name *</label>
+                <label className="text-xs font-medium text-text-muted block mb-1">Project Name</label>
                 <Input 
                   placeholder="e.g. Enterprise E-Commerce Platform"
                   value={formData.projectName}
@@ -211,6 +211,7 @@ export default function Projects() {
               <div>
                 <label className="text-xs font-medium text-text-muted block mb-1">Client</label>
                 <select 
+                  required
                   className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-text focus:outline-none focus:ring-1 focus:ring-primary"
                   value={formData.clientId}
                   onChange={(e) => setFormData({ ...formData, clientId: e.target.value })}
@@ -227,6 +228,7 @@ export default function Projects() {
                   <label className="text-xs font-medium text-text-muted block mb-1">Start Date</label>
                   <Input 
                     type="date"
+                    max={formData.targetCompletionDate || undefined}
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                   />
@@ -235,6 +237,7 @@ export default function Projects() {
                   <label className="text-xs font-medium text-text-muted block mb-1">Target End Date</label>
                   <Input 
                     type="date"
+                    min={formData.startDate || undefined}
                     value={formData.targetCompletionDate}
                     onChange={(e) => setFormData({ ...formData, targetCompletionDate: e.target.value })}
                   />

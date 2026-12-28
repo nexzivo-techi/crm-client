@@ -21,6 +21,7 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import NumberInput from '../../components/forms/NumberInput';
 
 const CATEGORIES = [
   'All',
@@ -124,7 +125,7 @@ export default function ServiceCatalog() {
       serviceCode: service.serviceCode || '',
       category: service.category || 'Custom Software Development',
       description: service.description || '',
-      defaultPrice: service.defaultPrice || '',
+      defaultPrice: service.defaultPrice ?? '',
       billingType: service.billingType || 'Fixed',
       billingFrequency: service.billingFrequency || 'One-time',
       defaultSLA: service.defaultSLA || '',
@@ -140,10 +141,7 @@ export default function ServiceCatalog() {
       toast.error('Service Name is required');
       return;
     }
-    const payload = {
-      ...formData,
-      defaultPrice: Number(formData.defaultPrice) || 0
-    };
+    const payload = { ...formData };
 
     if (editingService) {
       updateMutation.mutate({ id: editingService._id, payload });
@@ -305,7 +303,7 @@ export default function ServiceCatalog() {
             <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Service Name *</label>
+                  <label className="font-semibold text-text block mb-1">Service Name</label>
                   <input 
                     type="text" 
                     required
@@ -342,8 +340,7 @@ export default function ServiceCatalog() {
                 </div>
                 <div>
                   <label className="font-semibold text-text block mb-1">Default Base Price (₹)</label>
-                  <input 
-                    type="number" 
+                  <NumberInput
                     min="0"
                     value={formData.defaultPrice}
                     onChange={(e) => setFormData({ ...formData, defaultPrice: e.target.value })}

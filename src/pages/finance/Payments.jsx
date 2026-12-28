@@ -26,6 +26,7 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import NumberInput from '../../components/forms/NumberInput';
 
 export default function Payments() {
   const queryClient = useQueryClient();
@@ -460,9 +461,10 @@ export default function Payments() {
               {/* Client Selection */}
               <div>
                 <label className="font-semibold text-text block mb-1">
-                  Select Client Organization <span className="text-danger">*</span>
+                  Select Client Organization
                 </label>
                 <select 
+                required
                   value={paymentForm.clientId}
                   onChange={(e) => {
                     setPaymentForm({ 
@@ -525,10 +527,10 @@ export default function Payments() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="font-semibold text-text block mb-1">
-                    Amount Paid (₹) <span className="text-danger">*</span>
+                    Amount Paid (₹)
                   </label>
-                  <input 
-                    type="number" 
+                  <NumberInput
+                    required
                     step="0.01"
                     min="1"
                     value={paymentForm.amount}
@@ -544,10 +546,11 @@ export default function Payments() {
 
                 <div>
                   <label className="font-semibold text-text block mb-1">
-                    Payment Date <span className="text-danger">*</span>
+                    Payment Date
                   </label>
                   <input 
                     type="date"
+                    required
                     value={paymentForm.paymentDate}
                     onChange={(e) => setPaymentForm({ ...paymentForm, paymentDate: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text outline-hidden"

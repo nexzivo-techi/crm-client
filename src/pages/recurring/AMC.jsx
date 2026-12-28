@@ -98,7 +98,7 @@ export default function AMC() {
       serviceName: amc.serviceName || amc.title || '',
       startDate: amc.startDate ? new Date(amc.startDate).toISOString().split('T')[0] : '',
       expiryDate: amc.expiryDate || amc.endDate ? new Date(amc.expiryDate || amc.endDate).toISOString().split('T')[0] : '',
-      amcAmount: amc.amcValue || amc.amcAmount || '',
+      amcAmount: amc.amcValue ?? amc.amcAmount ?? '',
       status: amc.status || 'Active',
       notes: amc.notes || amc.coverageDetails || ''
     });
@@ -216,7 +216,7 @@ export default function AMC() {
             </div>
             <form onSubmit={handleFormSubmit} className="p-4 space-y-4">
               <div>
-                <label className="text-xs font-medium text-text-muted block mb-1">Service Name / Title *</label>
+                <label className="text-xs font-medium text-text-muted block mb-1">Service Name / Title</label>
                 <Input 
                   placeholder="e.g. Server & Cloud Maintenance AMC"
                   value={formData.serviceName}
@@ -228,6 +228,7 @@ export default function AMC() {
               <div>
                 <label className="text-xs font-medium text-text-muted block mb-1">Client</label>
                 <select 
+                  required
                   className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-text focus:outline-none focus:ring-1 focus:ring-primary"
                   value={formData.clientId}
                   onChange={(e) => setFormData({ ...formData, clientId: e.target.value })}
@@ -244,6 +245,7 @@ export default function AMC() {
                   <label className="text-xs font-medium text-text-muted block mb-1">Start Date</label>
                   <Input 
                     type="date"
+                    required
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                   />
@@ -252,6 +254,8 @@ export default function AMC() {
                   <label className="text-xs font-medium text-text-muted block mb-1">Expiry Date</label>
                   <Input 
                     type="date"
+                    required
+                    min={formData.startDate || undefined}
                     value={formData.expiryDate}
                     onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
                   />
@@ -263,6 +267,8 @@ export default function AMC() {
                   <label className="text-xs font-medium text-text-muted block mb-1">AMC Value (₹)</label>
                   <Input 
                     type="number"
+                    required
+                    min="0"
                     placeholder="0.00"
                     value={formData.amcAmount}
                     onChange={(e) => setFormData({ ...formData, amcAmount: e.target.value })}

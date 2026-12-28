@@ -35,12 +35,12 @@ export default function Quotations() {
   const [statusFilter, setStatusFilter] = useState('All');
 
   // Form State with Multi-Line Items
-  const defaultItem = { item: '', description: '', quantity: 1, rate: 0, taxPercent: 18, discount: 0 };
+  const defaultItem = { item: '', description: '', quantity: 1, rate: '', taxPercent: 18, discount: '' };
   const initialQuotationForm = {
     title: '',
     clientId: '',
     validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    items: [{ ...defaultItem, item: 'Web Development / IT Consulting', rate: 50000 }],
+    items: [{ ...defaultItem, item: 'Web Development / IT Consulting' }],
     notes: 'Payment Terms: 50% Advance upon agreement, 50% upon final UAT & deployment. Taxes as applicable.'
   };
   const [formData, setFormData] = useState(initialQuotationForm);
@@ -400,7 +400,7 @@ export default function Quotations() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Quotation Title *</label>
+                  <label className="font-semibold text-text block mb-1">Quotation Title</label>
                   <Input 
                     placeholder="e.g. Enterprise Web App & Mobile App Development"
                     value={formData.title}
@@ -410,7 +410,7 @@ export default function Quotations() {
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text block mb-1">Client *</label>
+                  <label className="font-semibold text-text block mb-1">Client</label>
                   <select 
                     className="w-full h-10 rounded-md border border-border bg-background px-3 text-xs text-text focus:outline-none focus:ring-1 focus:ring-primary"
                     value={formData.clientId}
@@ -504,7 +504,7 @@ export default function Quotations() {
                             type="number"
                             min="1"
                             value={it.quantity}
-                            onChange={(e) => updateItemRow(idx, 'quantity', Number(e.target.value))}
+                            onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
                           />
                         </div>
                         <div>
@@ -512,7 +512,7 @@ export default function Quotations() {
                           <Input 
                             type="number"
                             value={it.rate}
-                            onChange={(e) => updateItemRow(idx, 'rate', Number(e.target.value))}
+                            onChange={(e) => updateItemRow(idx, 'rate', e.target.value)}
                           />
                         </div>
                         <div>
@@ -520,7 +520,7 @@ export default function Quotations() {
                           <Input 
                             type="number"
                             value={it.taxPercent}
-                            onChange={(e) => updateItemRow(idx, 'taxPercent', Number(e.target.value))}
+                            onChange={(e) => updateItemRow(idx, 'taxPercent', e.target.value)}
                           />
                         </div>
                         <div>

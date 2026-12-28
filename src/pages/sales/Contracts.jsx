@@ -98,7 +98,7 @@ export default function Contracts() {
       contractType: contract.contractType || 'Service Agreement',
       startDate: contract.startDate ? new Date(contract.startDate).toISOString().split('T')[0] : '',
       endDate: contract.endDate ? new Date(contract.endDate).toISOString().split('T')[0] : '',
-      contractValue: contract.contractValue || '',
+      contractValue: contract.contractValue ?? '',
       status: contract.status || 'Active',
       notes: contract.notes || ''
     });
@@ -111,10 +111,7 @@ export default function Contracts() {
       toast.error('Contract Title is required');
       return;
     }
-    const payload = {
-      ...formData,
-      contractValue: Number(formData.contractValue) || 0
-    };
+    const payload = { ...formData };
     if (editingContract) {
       updateMutation.mutate({ id: editingContract._id, payload });
     } else {
@@ -222,7 +219,7 @@ export default function Contracts() {
             </div>
             <form onSubmit={handleFormSubmit} className="p-4 space-y-4">
               <div>
-                <label className="text-xs font-medium text-text-muted block mb-1">Contract Title *</label>
+                <label className="text-xs font-medium text-text-muted block mb-1">Contract Title</label>
                 <Input 
                   placeholder="e.g. Annual Maintenance Contract 2026"
                   value={formData.title}
@@ -265,6 +262,8 @@ export default function Contracts() {
                   <label className="text-xs font-medium text-text-muted block mb-1">Start Date</label>
                   <Input 
                     type="date"
+                    required
+                    max={formData.endDate || undefined}
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                   />
@@ -273,6 +272,8 @@ export default function Contracts() {
                   <label className="text-xs font-medium text-text-muted block mb-1">End Date</label>
                   <Input 
                     type="date"
+                    required
+                    min={formData.startDate || undefined}
                     value={formData.endDate}
                     onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                   />

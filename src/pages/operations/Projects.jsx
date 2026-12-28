@@ -9,6 +9,7 @@ import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import NumberInput from '../../components/forms/NumberInput';
 
 export default function Projects() {
   const queryClient = useQueryClient();
@@ -18,7 +19,7 @@ export default function Projects() {
   const initialForm = {
     projectName: '',
     clientId: '',
-    budget: 150000,
+    budget: '',
     status: 'Planning'
   };
 
@@ -89,7 +90,7 @@ export default function Projects() {
     setFormData({
       projectName: project.projectName || '',
       clientId: project.clientId?._id || project.clientId || '',
-      budget: project.budget || 0,
+      budget: project.budget ?? '',
       status: project.status || 'Active'
     });
     setShowAddModal(true);
@@ -105,10 +106,7 @@ export default function Projects() {
       toast.error('Client selection is required');
       return;
     }
-    const payload = {
-      ...formData,
-      budget: Number(formData.budget) || 0
-    };
+    const payload = { ...formData };
     if (editingProject) {
       updateMutation.mutate({ id: editingProject._id, payload });
     } else {
@@ -204,7 +202,7 @@ export default function Projects() {
             
             <form onSubmit={handleFormSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="font-semibold text-text block mb-1">Project Name *</label>
+                <label className="font-semibold text-text block mb-1">Project Name</label>
                 <input 
                   type="text" 
                   required
@@ -216,7 +214,7 @@ export default function Projects() {
               </div>
 
               <div>
-                <label className="font-semibold text-text block mb-1">Client *</label>
+                <label className="font-semibold text-text block mb-1">Client</label>
                 <select 
                   required
                   value={formData.clientId}
@@ -233,11 +231,12 @@ export default function Projects() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="font-semibold text-text block mb-1">Project Budget (₹)</label>
-                  <input 
-                    type="number" 
+                  <NumberInput
+                    min="0"
                     value={formData.budget}
-                    onChange={(e) => setFormData({ ...formData, budget: Number(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
+                    placeholder="0"
                   />
                 </div>
 

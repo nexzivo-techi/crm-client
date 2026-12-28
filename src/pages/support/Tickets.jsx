@@ -309,7 +309,7 @@ export default function Tickets() {
               className="space-y-4 text-xs mt-4"
             >
               <div>
-                <label className="font-semibold text-text block mb-1">Ticket Subject *</label>
+                <label className="font-semibold text-text block mb-1">Ticket Subject</label>
                 <input 
                   type="text" 
                   required
@@ -322,7 +322,7 @@ export default function Tickets() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Client *</label>
+                  <label className="font-semibold text-text block mb-1">Client</label>
                   <select 
                     required
                     value={ticketForm.clientId}
@@ -383,7 +383,7 @@ export default function Tickets() {
               </div>
 
               <div>
-                <label className="font-semibold text-text block mb-1">Issue Description *</label>
+                <label className="font-semibold text-text block mb-1">Issue Description</label>
                 <textarea 
                   rows={3}
                   required

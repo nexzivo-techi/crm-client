@@ -18,6 +18,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
 import { DropdownMenu, DropdownItem } from '../../components/ui/DropdownMenu';
 import DataTable from '../../components/tables/DataTable';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -26,6 +27,8 @@ import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import PhoneInput from '../../components/forms/PhoneInput';
+import { normalizeStoredPhone } from '../../utils/formValidation';
 
 export default function Clients() {
   const navigate = useNavigate();
@@ -179,8 +182,8 @@ export default function Clients() {
       clientType: client.clientType || 'Enterprise',
       contactPerson: client.contactPerson || '',
       email: client.email || '',
-      phone: client.phone || '',
-      whatsapp: client.whatsapp || '',
+      phone: normalizeStoredPhone(client.phone),
+      whatsapp: normalizeStoredPhone(client.whatsapp),
       address: client.address || '',
       city: client.city || '',
       state: client.state || '',
@@ -459,7 +462,7 @@ function ClientModal({ title, formData, setFormData, users, isLoading, onClose, 
           {/* Primary Business Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="font-semibold text-text block mb-1">Company / Client Name *</label>
+              <label className="font-semibold text-text block mb-1">Company / Client Name</label>
               <input 
                 type="text" 
                 required
@@ -501,7 +504,7 @@ function ClientModal({ title, formData, setFormData, users, isLoading, onClose, 
 
             <div>
               <label className="font-semibold text-text block mb-1">Email Address</label>
-              <input 
+              <Input
                 type="email" 
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -515,23 +518,21 @@ function ClientModal({ title, formData, setFormData, users, isLoading, onClose, 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="font-semibold text-text block mb-1">Phone Number</label>
-              <input 
-                type="text" 
+              <PhoneInput
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className="w-full bg-background border border-border rounded p-2 text-text"
-                placeholder="+91 9876543210"
+                placeholder="9876543210"
               />
             </div>
 
             <div>
               <label className="font-semibold text-text block mb-1">WhatsApp / Alternate Phone</label>
-              <input 
-                type="text" 
+              <PhoneInput
                 value={formData.whatsapp}
                 onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                 className="w-full bg-background border border-border rounded p-2 text-text"
-                placeholder="+91 9876543211"
+                placeholder="9876543211"
               />
             </div>
           </div>

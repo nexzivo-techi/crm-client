@@ -369,6 +369,7 @@ export default function Documents() {
                   </label>
                   <input 
                     type="file" 
+                    required
                     onChange={handleFileChange}
                     className="w-full text-xs text-text file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 cursor-pointer"
                     accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.txt,.zip"
@@ -385,7 +386,9 @@ export default function Documents() {
                     Document Cloud / Storage URL <span className="text-danger">*</span>
                   </label>
                   <Input 
+                    type="url"
                     placeholder="e.g. https://storage.nezxivo.com/docs/file.pdf"
+                    required
                     value={formData.fileUrl}
                     onChange={(e) => setFormData({ ...formData, fileUrl: e.target.value })}
                   />

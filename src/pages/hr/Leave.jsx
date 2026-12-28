@@ -187,12 +187,15 @@ export default function Leave() {
                   toast.error('Please select an employee');
                   return;
                 }
-                createMutation.mutate(form); 
+                const startDate = new Date(`${form.startDate}T00:00:00.000Z`);
+                const endDate = new Date(`${form.endDate}T00:00:00.000Z`);
+                const daysCount = Math.floor((endDate - startDate) / 86400000) + 1;
+                createMutation.mutate({ ...form, daysCount });
               }} 
               className="space-y-4 text-xs mt-4"
             >
               <div>
-                <label className="font-semibold text-text block mb-1">Employee *</label>
+                <label className="font-semibold text-text block mb-1">Employee</label>
                 <select 
                   required
                   value={form.employeeId}
@@ -225,6 +228,8 @@ export default function Leave() {
                   <label className="font-semibold text-text block mb-1">From Date</label>
                   <input 
                     type="date" 
+                    required
+                    max={form.endDate || undefined}
                     value={form.startDate}
                     onChange={(e) => setForm({ ...form, startDate: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
@@ -234,6 +239,8 @@ export default function Leave() {
                   <label className="font-semibold text-text block mb-1">To Date</label>
                   <input 
                     type="date" 
+                    required
+                    min={form.startDate || undefined}
                     value={form.endDate}
                     onChange={(e) => setForm({ ...form, endDate: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
@@ -245,6 +252,7 @@ export default function Leave() {
                 <label className="font-semibold text-text block mb-1">Reason for Leave</label>
                 <textarea 
                   rows={2}
+                  required
                   value={form.reason}
                   onChange={(e) => setForm({ ...form, reason: e.target.value })}
                   className="w-full bg-background border border-border rounded p-2 text-text resize-none"

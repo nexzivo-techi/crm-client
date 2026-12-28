@@ -253,7 +253,7 @@ export default function FollowUps() {
 
               {formData.targetType === 'student' ? (
                 <div>
-                  <label className="text-xs font-medium text-text-muted block mb-1">Select Student *</label>
+                  <label className="text-xs font-medium text-text-muted block mb-1">Select Student</label>
                   <select
                     className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-text focus:outline-none focus:ring-1 focus:ring-primary"
                     value={formData.studentId}
@@ -272,7 +272,7 @@ export default function FollowUps() {
                 </div>
               ) : (
                 <div>
-                  <label className="text-xs font-medium text-text-muted block mb-1">Select Lead *</label>
+                  <label className="text-xs font-medium text-text-muted block mb-1">Select Lead</label>
                   <select 
                     className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm text-text focus:outline-none focus:ring-1 focus:ring-primary"
                     value={formData.leadId}
@@ -295,7 +295,7 @@ export default function FollowUps() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-medium text-text-muted block mb-1">Date *</label>
+                  <label className="text-xs font-medium text-text-muted block mb-1">Date</label>
                   <Input 
                     type="date"
                     value={formData.followUpDate}

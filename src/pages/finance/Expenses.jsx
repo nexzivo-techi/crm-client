@@ -23,6 +23,7 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import NumberInput from '../../components/forms/NumberInput';
 
 export default function Expenses() {
   const queryClient = useQueryClient();
@@ -195,7 +196,7 @@ export default function Expenses() {
               setEditingExpense(row);
               setEditForm({
                 category: row.category || 'Software & Tools',
-                amount: row.amount || '',
+                amount: row.amount ?? '',
                 projectId: row.projectId?._id || row.projectId || '',
                 expenseDate: row.expenseDate ? new Date(row.expenseDate).toISOString().split('T')[0] : '',
                 description: row.description || '',
@@ -309,8 +310,9 @@ export default function Expenses() {
             >
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Expense Category *</label>
+                  <label className="font-semibold text-text block mb-1">Expense Category</label>
                   <select 
+                    required
                     value={expenseForm.category}
                     onChange={(e) => setExpenseForm({ ...expenseForm, category: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text font-medium"
@@ -326,9 +328,8 @@ export default function Expenses() {
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text block mb-1">Amount (₹) *</label>
-                  <input 
-                    type="number" 
+                  <label className="font-semibold text-text block mb-1">Amount (₹)</label>
+                  <NumberInput
                     required
                     min="1"
                     value={expenseForm.amount}
@@ -355,7 +356,7 @@ export default function Expenses() {
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text block mb-1">Expense Date *</label>
+                  <label className="font-semibold text-text block mb-1">Expense Date</label>
                   <input 
                     type="date" 
                     required
@@ -367,10 +368,9 @@ export default function Expenses() {
               </div>
 
               <div>
-                <label className="font-semibold text-text block mb-1">Expense Description *</label>
+                <label className="font-semibold text-text block mb-1">Expense Description</label>
                 <input 
                   type="text" 
-                  required
                   value={expenseForm.description}
                   onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
                   className="w-full bg-background border border-border rounded p-2 text-text"
@@ -421,8 +421,9 @@ export default function Expenses() {
             >
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Expense Category *</label>
+                  <label className="font-semibold text-text block mb-1">Expense Category</label>
                   <select 
+                    required
                     value={editForm.category}
                     onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text font-medium"
@@ -438,9 +439,8 @@ export default function Expenses() {
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text block mb-1">Amount (₹) *</label>
-                  <input 
-                    type="number" 
+                  <label className="font-semibold text-text block mb-1">Amount (₹)</label>
+                  <NumberInput
                     required
                     min="1"
                     value={editForm.amount}
@@ -466,7 +466,7 @@ export default function Expenses() {
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text block mb-1">Expense Date *</label>
+                  <label className="font-semibold text-text block mb-1">Expense Date</label>
                   <input 
                     type="date" 
                     required
@@ -491,10 +491,9 @@ export default function Expenses() {
               </div>
 
               <div>
-                <label className="font-semibold text-text block mb-1">Expense Description *</label>
+                <label className="font-semibold text-text block mb-1">Expense Description</label>
                 <input 
                   type="text" 
-                  required
                   value={editForm.description}
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                   className="w-full bg-background border border-border rounded p-2 text-text"

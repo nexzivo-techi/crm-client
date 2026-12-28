@@ -21,6 +21,9 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import PhoneInput from '../../components/forms/PhoneInput';
+import NumberInput from '../../components/forms/NumberInput';
+import { normalizeStoredPhone } from '../../utils/formValidation';
 
 export default function Employees() {
   const queryClient = useQueryClient();
@@ -35,7 +38,7 @@ export default function Employees() {
     phone: '',
     department: 'Engineering',
     designation: 'Software Engineer',
-    basicSalary: 60000,
+    basicSalary: '',
     employmentStatus: 'Full Time',
     status: 'Active',
     joiningDate: new Date().toISOString().split('T')[0]
@@ -158,10 +161,10 @@ export default function Employees() {
               setEmployeeForm({
                 name: row.name || '',
                 email: row.email || '',
-                phone: row.phone || '',
+                phone: normalizeStoredPhone(row.phone),
                 department: row.department || 'Engineering',
                 designation: row.designation || 'Software Engineer',
-                basicSalary: row.basicSalary || 60000,
+                basicSalary: row.basicSalary ?? '',
                 employmentStatus: row.employmentStatus || 'Full Time',
                 status: row.status || 'Active',
                 joiningDate: row.joiningDate ? new Date(row.joiningDate).toISOString().split('T')[0] : ''
@@ -276,7 +279,7 @@ export default function Employees() {
             >
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Full Name *</label>
+                  <label className="font-semibold text-text block mb-1">Full Name</label>
                   <input 
                     type="text" 
                     required
@@ -288,7 +291,7 @@ export default function Employees() {
                 </div>
 
                 <div>
-                  <label className="font-semibold text-text block mb-1">Corporate Email *</label>
+                  <label className="font-semibold text-text block mb-1">Corporate Email</label>
                   <input 
                     type="email" 
                     required
@@ -331,21 +334,21 @@ export default function Employees() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="font-semibold text-text block mb-1">Phone Number</label>
-                  <input 
-                    type="text" 
+                  <PhoneInput
                     value={employeeForm.phone}
                     onChange={(e) => setEmployeeForm({ ...employeeForm, phone: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
-                    placeholder="+91 9876543210"
+                    placeholder="9876543210"
                   />
                 </div>
 
                 <div>
                   <label className="font-semibold text-text block mb-1">Monthly Salary (₹)</label>
-                  <input 
-                    type="number" 
+                  <NumberInput
+                    min="0"
                     value={employeeForm.basicSalary}
-                    onChange={(e) => setEmployeeForm({ ...employeeForm, basicSalary: Number(e.target.value) })}
+                    placeholder="0"
+                    onChange={(e) => setEmployeeForm({ ...employeeForm, basicSalary: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text font-mono"
                   />
                 </div>

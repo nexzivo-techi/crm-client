@@ -416,6 +416,7 @@ export default function Websites() {
                     Client <span className="text-danger">*</span>
                   </label>
                   <select 
+                    required
                     value={formData.clientId}
                     onChange={(e) => {
                       setFormData({ ...formData, clientId: e.target.value, projectId: '' });
@@ -461,6 +462,7 @@ export default function Websites() {
                   </label>
                   <Input 
                     placeholder="e.g. clientportal.nezxivo.com or https://example.com"
+                    required
                     value={formData.domainName}
                     onChange={(e) => {
                       setFormData({ ...formData, domainName: e.target.value });
@@ -567,6 +569,7 @@ export default function Websites() {
                   <label className="font-semibold text-text block mb-1">Go-Live / Deployment Date</label>
                   <Input 
                     type="date"
+                    max={formData.renewalDate || undefined}
                     value={formData.deploymentDate}
                     onChange={(e) => setFormData({ ...formData, deploymentDate: e.target.value })}
                   />
@@ -577,6 +580,7 @@ export default function Websites() {
                   <label className="font-semibold text-text block mb-1">Hosting / Service Renewal Date</label>
                   <Input 
                     type="date"
+                    min={formData.deploymentDate || undefined}
                     value={formData.renewalDate}
                     onChange={(e) => setFormData({ ...formData, renewalDate: e.target.value })}
                   />

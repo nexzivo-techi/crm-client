@@ -20,6 +20,7 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import NumberInput from '../../components/forms/NumberInput';
 
 export default function Tasks() {
   const queryClient = useQueryClient();
@@ -35,7 +36,7 @@ export default function Tasks() {
     priority: 'Medium',
     status: 'To Do',
     dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    estimatedHours: 8,
+    estimatedHours: '',
     description: ''
   });
 
@@ -47,7 +48,7 @@ export default function Tasks() {
     priority: 'Medium',
     status: 'To Do',
     dueDate: '',
-    estimatedHours: 8,
+    estimatedHours: '',
     description: ''
   });
 
@@ -97,7 +98,7 @@ export default function Tasks() {
         priority: 'Medium',
         status: 'To Do',
         dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        estimatedHours: 8,
+        estimatedHours: '',
         description: ''
       });
       queryClient.invalidateQueries(['tasks']);
@@ -232,7 +233,7 @@ export default function Tasks() {
                 priority: row.priority || 'Medium',
                 status: row.status || 'To Do',
                 dueDate: row.dueDate ? new Date(row.dueDate).toISOString().split('T')[0] : '',
-                estimatedHours: row.estimatedHours || 8,
+                estimatedHours: row.estimatedHours ?? '',
                 description: row.description || ''
               });
             }}
@@ -351,16 +352,12 @@ export default function Tasks() {
                   toast.error('Task Name is required');
                   return;
                 }
-                if (!taskForm.projectId) {
-                  toast.error('Please assign this task to a Project');
-                  return;
-                }
                 createTaskMutation.mutate(taskForm); 
               }} 
               className="space-y-4 text-xs mt-4"
             >
               <div>
-                <label className="font-semibold text-text block mb-1">Task Title *</label>
+                <label className="font-semibold text-text block mb-1">Task Title</label>
                 <input 
                   type="text" 
                   required
@@ -373,9 +370,8 @@ export default function Tasks() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Project *</label>
+                  <label className="font-semibold text-text block mb-1">Project</label>
                   <select 
-                    required
                     value={taskForm.projectId}
                     onChange={(e) => setTaskForm({ ...taskForm, projectId: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text font-medium"
@@ -429,12 +425,12 @@ export default function Tasks() {
 
                 <div>
                   <label className="font-semibold text-text block mb-1">Est. Hours</label>
-                  <input 
-                    type="number" 
-                    min="1"
+                  <NumberInput
+                    min="0"
                     value={taskForm.estimatedHours}
-                    onChange={(e) => setTaskForm({ ...taskForm, estimatedHours: Number(e.target.value) })}
+                    onChange={(e) => setTaskForm({ ...taskForm, estimatedHours: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
+                    placeholder="0"
                   />
                 </div>
               </div>
@@ -482,14 +478,14 @@ export default function Tasks() {
                     ...editForm,
                     projectId: editForm.projectId || undefined,
                     assignedEmployee: editForm.assignedEmployee || undefined,
-                    estimatedHours: Number(editForm.estimatedHours) || 8
+                    estimatedHours: editForm.estimatedHours === '' ? null : Number(editForm.estimatedHours)
                   }
                 });
               }} 
               className="space-y-4 text-xs mt-4"
             >
               <div>
-                <label className="font-semibold text-text block mb-1">Task Title / Deliverable *</label>
+                <label className="font-semibold text-text block mb-1">Task Title / Deliverable</label>
                 <input 
                   type="text" 
                   required
@@ -556,12 +552,12 @@ export default function Tasks() {
 
                 <div>
                   <label className="font-semibold text-text block mb-1">Est. Hours</label>
-                  <input 
-                    type="number" 
-                    min="1"
+                  <NumberInput
+                    min="0"
                     value={editForm.estimatedHours}
-                    onChange={(e) => setEditForm({ ...editForm, estimatedHours: Number(e.target.value) })}
+                    onChange={(e) => setEditForm({ ...editForm, estimatedHours: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
+                    placeholder="0"
                   />
                 </div>
               </div>

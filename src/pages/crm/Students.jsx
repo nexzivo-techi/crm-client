@@ -15,6 +15,7 @@ import {
   History
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { DropdownMenu, DropdownItem } from '../../components/ui/DropdownMenu';
 import DataTable from '../../components/tables/DataTable';
@@ -23,6 +24,9 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import PhoneInput from '../../components/forms/PhoneInput';
+import NumberInput from '../../components/forms/NumberInput';
+import { normalizeStoredPhone } from '../../utils/formValidation';
 
 const initialForm = {
   studentName: '',
@@ -33,7 +37,7 @@ const initialForm = {
   leadSource: 'Website',
   projectTitle: '',
   projectDomain: '',
-  estimatedBudget: 0,
+  estimatedBudget: '',
   status: 'New',
   priority: 'Medium',
   nextFollowUp: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -73,7 +77,7 @@ export default function Students() {
   const [projectForm, setProjectForm] = useState({
     projectTitle: '',
     projectDomain: '',
-    estimatedBudget: 0,
+    estimatedBudget: '',
     followUpDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     followUpTime: '10:00',
     followUpType: 'Call',
@@ -221,11 +225,11 @@ export default function Students() {
       collegeName: student.collegeName || '',
       course: student.course || '',
       email: student.email || '',
-      phone: student.phone || '',
+      phone: normalizeStoredPhone(student.phone),
       leadSource: student.leadSource || 'Website',
       projectTitle: student.projectTitle || '',
       projectDomain: student.projectDomain || '',
-      estimatedBudget: student.estimatedFee ?? student.estimatedBudget ?? 0,
+      estimatedBudget: student.estimatedFee ?? student.estimatedBudget ?? '',
       status: student.status || 'New',
       priority: student.priority || 'Medium',
       nextFollowUp: student.nextFollowUp ? new Date(student.nextFollowUp).toISOString().split('T')[0] : '',
@@ -241,7 +245,7 @@ export default function Students() {
     setProjectForm({
       projectTitle: student.projectTitle || '',
       projectDomain: student.projectDomain || '',
-      estimatedBudget: student.estimatedFee ?? student.estimatedBudget ?? 0,
+      estimatedBudget: student.estimatedFee ?? student.estimatedBudget ?? '',
       followUpDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       followUpTime: '10:00',
       followUpType: 'Call',
@@ -613,7 +617,7 @@ export default function Students() {
             <form onSubmit={handleFormSubmit} className="p-5 space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-navy block mb-1">Student Name *</label>
+                  <label className="text-xs font-semibold text-navy block mb-1">Student Name</label>
                   <input
                     required
                     value={formData.studentName}
@@ -645,16 +649,16 @@ export default function Students() {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-navy block mb-1">Phone</label>
-                  <input
+                  <PhoneInput
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full h-10 rounded-lg border border-border bg-surface px-3 text-sm text-text focus:outline-none focus:border-primary"
-                    placeholder="+91 9876543210"
+                    placeholder="9876543210"
                   />
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-navy block mb-1">Email</label>
-                  <input
+                  <Input
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -690,12 +694,12 @@ export default function Students() {
                   </div>
                   <div>
                     <label className="text-xs font-medium text-text-muted block mb-1">Fee (₹)</label>
-                    <input
-                      type="number"
+                    <NumberInput
                       min="0"
                       value={formData.estimatedBudget}
-                      onChange={(e) => setFormData({ ...formData, estimatedBudget: Number(e.target.value) })}
+                      onChange={(e) => setFormData({ ...formData, estimatedBudget: e.target.value })}
                       className="w-full h-9 rounded-lg border border-border bg-surface px-3 text-sm text-text focus:outline-none focus:border-primary"
+                      placeholder="0"
                     />
                   </div>
                 </div>
@@ -827,7 +831,7 @@ export default function Students() {
             </div>
             <form onSubmit={handleProjectSubmit} className="p-5 space-y-4 text-sm">
               <div>
-                <label className="text-xs font-semibold text-navy block mb-1">Project Title *</label>
+                <label className="text-xs font-semibold text-navy block mb-1">Project Title</label>
                 <input
                   required
                   value={projectForm.projectTitle}
@@ -848,18 +852,18 @@ export default function Students() {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-navy block mb-1">Project Fee (₹)</label>
-                  <input
-                    type="number"
+                  <NumberInput
                     min="0"
                     value={projectForm.estimatedBudget}
-                    onChange={(e) => setProjectForm({ ...projectForm, estimatedBudget: Number(e.target.value) })}
+                    onChange={(e) => setProjectForm({ ...projectForm, estimatedBudget: e.target.value })}
                     className="w-full h-10 rounded-lg border border-border bg-surface px-3 text-sm text-text focus:outline-none focus:border-primary"
+                    placeholder="0"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-navy block mb-1">Follow-up Date *</label>
+                  <label className="text-xs font-semibold text-navy block mb-1">Follow-up Date</label>
                   <input
                     type="date"
                     required

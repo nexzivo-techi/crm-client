@@ -152,12 +152,19 @@ export default function Attendance() {
                   toast.error('Please select an employee');
                   return;
                 }
-                logMutation.mutate(form); 
+                const toDateTime = (time) => (
+                  time ? new Date(`${form.date}T${time}:00`).toISOString() : undefined
+                );
+                logMutation.mutate({
+                  ...form,
+                  checkIn: toDateTime(form.checkIn),
+                  checkOut: toDateTime(form.checkOut)
+                });
               }} 
               className="space-y-4 text-xs mt-4"
             >
               <div>
-                <label className="font-semibold text-text block mb-1">Employee *</label>
+                <label className="font-semibold text-text block mb-1">Employee</label>
                 <select 
                   required
                   value={form.employeeId}
@@ -175,6 +182,7 @@ export default function Attendance() {
                 <label className="font-semibold text-text block mb-1">Date</label>
                 <input 
                   type="date" 
+                  required
                   value={form.date}
                   onChange={(e) => setForm({ ...form, date: e.target.value })}
                   className="w-full bg-background border border-border rounded p-2 text-text"
@@ -196,6 +204,7 @@ export default function Attendance() {
                   <input 
                     type="time" 
                     value={form.checkOut}
+                    min={form.checkIn || undefined}
                     onChange={(e) => setForm({ ...form, checkOut: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
                   />

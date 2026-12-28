@@ -4,10 +4,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../../services/api';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import DataTable from '../../components/tables/DataTable';
 import { toast } from 'sonner';
+import PhoneInput from '../../components/forms/PhoneInput';
+import NumberInput from '../../components/forms/NumberInput';
+import { normalizeStoredPhone } from '../../utils/formValidation';
 import { 
   Briefcase, 
   Users, 
@@ -87,7 +91,7 @@ export default function Client360() {
     budget: '',
     advanceType: 'Percentage',
     advancePercentage: 30,
-    advanceRequired: 0,
+    advanceRequired: '',
     startDate: new Date().toISOString().split('T')[0],
     expectedEndDate: '',
     status: 'Active',
@@ -105,7 +109,7 @@ export default function Client360() {
         budget: '',
         advanceType: 'Percentage',
         advancePercentage: 30,
-        advanceRequired: 0,
+        advanceRequired: '',
         startDate: new Date().toISOString().split('T')[0],
         expectedEndDate: '',
         status: 'Active',
@@ -713,8 +717,8 @@ function EditClientModal({ client, isLoading, onClose, onSave }) {
     companyName: client.companyName || '',
     contactPerson: client.contactPerson || '',
     email: client.email || '',
-    phone: client.phone || '',
-    whatsapp: client.whatsapp || '',
+    phone: normalizeStoredPhone(client.phone),
+    whatsapp: normalizeStoredPhone(client.whatsapp),
     address: client.address || '',
     city: client.city || '',
     state: client.state || '',
@@ -750,7 +754,7 @@ function EditClientModal({ client, isLoading, onClose, onSave }) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           <div>
-            <label className="font-semibold text-text block mb-1">Company Name *</label>
+            <label className="font-semibold text-text block mb-1">Company Name</label>
             <input 
               type="text" 
               required
@@ -788,7 +792,7 @@ function EditClientModal({ client, isLoading, onClose, onSave }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="font-semibold text-text block mb-1">Email</label>
-              <input 
+              <Input
                 type="email" 
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -797,11 +801,11 @@ function EditClientModal({ client, isLoading, onClose, onSave }) {
             </div>
             <div>
               <label className="font-semibold text-text block mb-1">Phone</label>
-              <input 
-                type="text" 
+              <PhoneInput
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className="w-full bg-background border border-border rounded p-2 text-text"
+                placeholder="9876543210"
               />
             </div>
           </div>
@@ -884,7 +888,7 @@ function AddContactModal({ isLoading, onClose, onSave }) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           <div>
-            <label className="font-semibold text-text block mb-1">Contact Name *</label>
+            <label className="font-semibold text-text block mb-1">Contact Name</label>
             <input 
               type="text" 
               required
@@ -909,7 +913,7 @@ function AddContactModal({ isLoading, onClose, onSave }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="font-semibold text-text block mb-1">Email</label>
-              <input 
+              <Input
                 type="email" 
                 value={contactData.email}
                 onChange={(e) => setContactData({ ...contactData, email: e.target.value })}
@@ -918,11 +922,11 @@ function AddContactModal({ isLoading, onClose, onSave }) {
             </div>
             <div>
               <label className="font-semibold text-text block mb-1">Phone</label>
-              <input 
-                type="text" 
+              <PhoneInput
                 value={contactData.phone}
                 onChange={(e) => setContactData({ ...contactData, phone: e.target.value })}
                 className="w-full bg-background border border-border rounded p-2 text-text"
+                placeholder="9876543210"
               />
             </div>
           </div>
@@ -956,7 +960,7 @@ function AddProjectModal({ clientName, isLoading, onClose, onSave }) {
     budget: '',
     advanceType: 'Percentage',
     advancePercentage: 30,
-    advanceRequired: 0,
+    advanceRequired: '',
     startDate: new Date().toISOString().split('T')[0],
     expectedEndDate: '',
     status: 'Active',
@@ -969,7 +973,7 @@ function AddProjectModal({ clientName, isLoading, onClose, onSave }) {
       toast.error('Project Name is required');
       return;
     }
-    const numBudget = Number(form.budget) || 0;
+    const numBudget = Number(form.budget);
     let advReq = 0;
     if (form.advanceType === 'Percentage') {
       advReq = (numBudget * (Number(form.advancePercentage) || 0)) / 100;
@@ -997,7 +1001,7 @@ function AddProjectModal({ clientName, isLoading, onClose, onSave }) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           <div>
-            <label className="font-semibold text-text block mb-1">Project Name *</label>
+            <label className="font-semibold text-text block mb-1">Project Name</label>
             <input 
               type="text" 
               required
@@ -1025,9 +1029,8 @@ function AddProjectModal({ clientName, isLoading, onClose, onSave }) {
               </select>
             </div>
             <div>
-              <label className="font-semibold text-text block mb-1">Agreed Value / Budget (₹) *</label>
-              <input 
-                type="number" 
+              <label className="font-semibold text-text block mb-1">Agreed Value / Budget (₹)</label>
+              <NumberInput
                 required
                 min="0"
                 value={form.budget}
@@ -1056,8 +1059,7 @@ function AddProjectModal({ clientName, isLoading, onClose, onSave }) {
               <div>
                 {form.advanceType === 'Percentage' ? (
                   <div className="flex items-center space-x-1">
-                    <input 
-                      type="number" 
+                    <NumberInput
                       min="0"
                       max="100"
                       value={form.advancePercentage}
@@ -1067,8 +1069,7 @@ function AddProjectModal({ clientName, isLoading, onClose, onSave }) {
                     <span className="text-text-muted font-bold">%</span>
                   </div>
                 ) : form.advanceType === 'Fixed' ? (
-                  <input 
-                    type="number" 
+                  <NumberInput
                     min="0"
                     value={form.advanceRequired}
                     onChange={(e) => setForm({ ...form, advanceRequired: e.target.value })}
@@ -1087,6 +1088,7 @@ function AddProjectModal({ clientName, isLoading, onClose, onSave }) {
               <label className="font-semibold text-text block mb-1">Start Date</label>
               <input 
                 type="date" 
+                max={form.expectedEndDate || undefined}
                 value={form.startDate}
                 onChange={(e) => setForm({ ...form, startDate: e.target.value })}
                 className="w-full bg-background border border-border rounded p-2 text-text"
@@ -1096,6 +1098,7 @@ function AddProjectModal({ clientName, isLoading, onClose, onSave }) {
               <label className="font-semibold text-text block mb-1">Expected Delivery Date</label>
               <input 
                 type="date" 
+                min={form.startDate || undefined}
                 value={form.expectedEndDate}
                 onChange={(e) => setForm({ ...form, expectedEndDate: e.target.value })}
                 className="w-full bg-background border border-border rounded p-2 text-text"

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, UserCheck, Building, MessageSquare, MoreHorizontal, Trash2, Edit, Eye } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
 import { DropdownMenu, DropdownItem } from '../../components/ui/DropdownMenu';
 import DataTable from '../../components/tables/DataTable';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -8,6 +9,9 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import PhoneInput from '../../components/forms/PhoneInput';
+import NumberInput from '../../components/forms/NumberInput';
+import { normalizeStoredPhone } from '../../utils/formValidation';
 
 export default function Leads() {
   const queryClient = useQueryClient();
@@ -24,7 +28,7 @@ export default function Leads() {
     email: '',
     phone: '',
     leadSource: 'Website',
-    estimatedBudget: 100000,
+    estimatedBudget: '',
     status: 'New',
     priority: 'Medium',
     serviceInterested: '',
@@ -125,9 +129,9 @@ export default function Leads() {
       companyName: lead.companyName || '',
       contactName: lead.contactName || '',
       email: lead.email || '',
-      phone: lead.phone || '',
+      phone: normalizeStoredPhone(lead.phone),
       leadSource: lead.leadSource || 'Website',
-      estimatedBudget: lead.estimatedBudget || 0,
+      estimatedBudget: lead.estimatedBudget ?? '',
       status: lead.status || 'New',
       priority: lead.priority || 'Medium',
       serviceInterested: lead.serviceInterested || '',
@@ -255,7 +259,7 @@ export default function Leads() {
             
             <form onSubmit={handleFormSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="font-semibold text-text block mb-1">Company Name *</label>
+                <label className="font-semibold text-text block mb-1">Company Name</label>
                 <input 
                   type="text" 
                   required
@@ -267,7 +271,7 @@ export default function Leads() {
               </div>
 
               <div>
-                <label className="font-semibold text-text block mb-1">Contact Person *</label>
+                <label className="font-semibold text-text block mb-1">Contact Person</label>
                 <input 
                   type="text" 
                   required
@@ -281,7 +285,7 @@ export default function Leads() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="font-semibold text-text block mb-1">Email</label>
-                  <input 
+                  <Input
                     type="email" 
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -292,12 +296,11 @@ export default function Leads() {
 
                 <div>
                   <label className="font-semibold text-text block mb-1">Phone / WhatsApp</label>
-                  <input 
-                    type="text" 
+                  <PhoneInput
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
-                    placeholder="+91 9876543210"
+                    placeholder="9876543210"
                   />
                 </div>
               </div>
@@ -326,11 +329,12 @@ export default function Leads() {
 
                 <div>
                   <label className="font-semibold text-text block mb-1">Estimated Budget (₹)</label>
-                  <input 
-                    type="number" 
+                  <NumberInput
+                    min="0"
                     value={formData.estimatedBudget}
-                    onChange={(e) => setFormData({ ...formData, estimatedBudget: Number(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, estimatedBudget: e.target.value })}
                     className="w-full bg-background border border-border rounded p-2 text-text"
+                    placeholder="0"
                   />
                 </div>
               </div>

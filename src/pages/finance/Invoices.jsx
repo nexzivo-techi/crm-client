@@ -25,6 +25,7 @@ import api from '../../services/api';
 import { TableSkeleton } from '../../components/feedback/LoadingSkeleton';
 import ErrorState from '../../components/feedback/ErrorState';
 import { toast } from 'sonner';
+import NumberInput from '../../components/forms/NumberInput';
 
 export default function Invoices() {
   const queryClient = useQueryClient();
@@ -36,19 +37,19 @@ export default function Invoices() {
   const [statusFilter, setStatusFilter] = useState('All');
 
   // Multi-line Items Form
-  const defaultLineItem = { item: 'Software Development Services', description: '', quantity: 1, rate: 50000 };
+  const defaultLineItem = { item: 'Software Development Services', description: '', quantity: 1, rate: '' };
   const [invoiceForm, setInvoiceForm] = useState({
     clientId: '',
     projectId: '',
     dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     items: [defaultLineItem],
-    discountAmount: 0,
+    discountAmount: '',
     taxPercent: 18,
     notes: 'Please transfer payments to Nezxivo Technologies HDFC Bank Account. GSTIN applicable.'
   });
 
   const [paymentForm, setPaymentForm] = useState({
-    amount: 0,
+    amount: '',
     paymentMethod: 'Bank Transfer',
     transactionReference: '',
     notes: ''
@@ -159,7 +160,7 @@ export default function Invoices() {
   const addItemRow = () => {
     setInvoiceForm({
       ...invoiceForm,
-      items: [...invoiceForm.items, { item: '', description: '', quantity: 1, rate: 0 }]
+      items: [...invoiceForm.items, { item: '', description: '', quantity: 1, rate: '' }]
     });
   };
 
@@ -396,7 +397,7 @@ export default function Invoices() {
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="font-semibold text-text block mb-1">Select Client *</label>
+                  <label className="font-semibold text-text block mb-1">Select Client</label>
                   <select 
                     required
                     value={invoiceForm.clientId}
@@ -426,7 +427,7 @@ export default function Invoices() {
               </div>
 
               <div>
-                <label className="font-semibold text-text block mb-1">Payment Due Date *</label>
+                <label className="font-semibold text-text block mb-1">Payment Due Date</label>
                 <input 
                   type="date" 
                   required
@@ -474,7 +475,7 @@ export default function Invoices() {
                             type="number"
                             min="1"
                             value={it.quantity}
-                            onChange={(e) => updateItemRow(idx, 'quantity', Number(e.target.value))}
+                            onChange={(e) => updateItemRow(idx, 'quantity', e.target.value)}
                           />
                         </div>
                         <div>
@@ -482,7 +483,7 @@ export default function Invoices() {
                           <Input 
                             type="number"
                             value={it.rate}
-                            onChange={(e) => updateItemRow(idx, 'rate', Number(e.target.value))}
+                            onChange={(e) => updateItemRow(idx, 'rate', e.target.value)}
                           />
                         </div>
                         <div>
@@ -504,20 +505,23 @@ export default function Invoices() {
                   </div>
                   <div className="flex justify-between items-center text-text-muted">
                     <span>Discount (₹):</span>
-                    <input 
-                      type="number" 
+                    <NumberInput
+                      min="0"
                       value={invoiceForm.discountAmount}
-                      onChange={(e) => setInvoiceForm({ ...invoiceForm, discountAmount: Number(e.target.value) })}
+                      onChange={(e) => setInvoiceForm({ ...invoiceForm, discountAmount: e.target.value })}
                       className="w-28 bg-background border border-border rounded px-2 py-1 text-right text-text"
+                      placeholder="0"
                     />
                   </div>
                   <div className="flex justify-between items-center text-text-muted">
                     <span>GST Rate (%):</span>
-                    <input 
-                      type="number" 
+                    <NumberInput
+                      min="0"
+                      max="100"
                       value={invoiceForm.taxPercent}
-                      onChange={(e) => setInvoiceForm({ ...invoiceForm, taxPercent: Number(e.target.value) })}
+                      onChange={(e) => setInvoiceForm({ ...invoiceForm, taxPercent: e.target.value })}
                       className="w-28 bg-background border border-border rounded px-2 py-1 text-right text-text"
+                      placeholder="0"
                     />
                   </div>
                   <div className="flex justify-between pt-1.5 border-t border-border font-bold text-sm text-text">
@@ -589,15 +593,15 @@ export default function Invoices() {
               className="space-y-3.5 text-xs"
             >
               <div>
-                <label className="font-semibold text-text block mb-1">Payment Amount (₹) *</label>
-                <input 
-                  type="number" 
+                <label className="font-semibold text-text block mb-1">Payment Amount (₹)</label>
+                <NumberInput
                   required
                   min="1"
                   max={selectedInvoice.balance}
                   value={paymentForm.amount}
-                  onChange={(e) => setPaymentForm({ ...paymentForm, amount: Number(e.target.value) })}
+                  onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
                   className="w-full bg-background border border-border rounded p-2 text-text font-bold font-mono text-sm"
+                  placeholder="0"
                 />
               </div>
 
